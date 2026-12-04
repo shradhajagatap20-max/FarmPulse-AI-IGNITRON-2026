@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0f3827">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="FarmPulse AI">
+    <title>FarmPulse AI | Smart Agriculture</title>
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='icons/farmpulse-192.png') }}">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/farmpulse-192.png') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div id="sidebarBackdrop" class="sidebar-backdrop" hidden></div>
+    <aside class="sidebar" id="sidebar">
+        <div class="brand">
+            <div class="brand-row">
+                <span class="brand-badge" aria-hidden="true">🌱</span>
+                <div>
+                    <h2>FarmPulse AI</h2>
+                    <p id="brandSubtitle">Smart Agriculture Intelligence</p>
+                </div>
+                <button id="sidebarClose" type="button" class="sidebar-close" aria-label="Close navigation">✕</button>
+            </div>
+        </div>
+        <nav aria-label="Primary navigation">
+            <a id="navDashboard" href="#dashboard" class="active">Dashboard</a>
+            <a id="navAnalysis" href="#analysis">Farm Analysis</a>
+            <a id="navWater" href="#water">Water &amp; Fields</a>
+            <a id="navSoil" href="#soil">Soil &amp; NPK</a>
+            <a id="navMl" href="#ml">ML Crop Predictor</a>
+            <a id="navWeather" href="#weather">Weather Forecast</a>
+            <a id="navMarket" href="#market">Mandi Prices</a>
+            <a id="navMonitoring" href="#monitoring">Leaf Stress AI</a>
+            <a id="navRecommendations" href="#recommendations">Recommendations</a>
+            <a id="navAlerts" href="#alerts">Alerts <span id="navAlertCount" class="nav-badge" hidden>0</span></a>
+            <a id="navHistory" href="#history">History</a>
+            <a id="navFeedback" href="#feedback">Feedback</a>
+        </nav>
+        <div id="sidebarFooter" class="sidebar-footer">Agriculture • Data • Intelligence</div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div class="topbar-intro">
+                <button id="menuToggle" type="button" class="menu-toggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+                <div>
+                    <p id="topbarEyebrow" class="eyebrow">FARMPULSE AI PLATFORM</p>
+                    <h1 id="topbarTitle">Smart Agriculture Dashboard</h1>
+                    <p id="topbarSubtitle" class="topbar-subtitle">Understand your soil, save water, check mandi prices, and detect crop stress.</p>
+                </div>
+            </div>
+            <div class="topbar-controls">
+                <div class="lang-switcher">
+                    <label id="languageLabel" for="languageSelect">Language</label>
+                    <select id="languageSelect" aria-label="Select language">
+                        <option value="en">English</option>
+                        <option value="kn">ಕನ್ನಡ (Kannada)</option>
+                        <option value="hi">हिन्दी (Hindi)</option>
+                    </select>
+                </div>
+                <button id="installPwaBtn" type="button" class="secondary-button auth-pill-btn" hidden>📲 Install App</button>
+                <button id="authOpenBtn" type="button" class="secondary-button auth-pill-btn">👤 <span id="authUserLabel">Farmer Login</span></button>
+                <span id="backendStatus" class="status" role="status">
+                    <span class="status-dot" aria-hidden="true"></span>
+                    <span id="backendStatusText">Checking backend...</span>
+                </span>
+            </div>
+        </header>
+
+        <!-- 1. DASHBOARD OVERVIEW -->
+        <section id="dashboard">
+            <div class="section-heading">
+                <div>
+                    <p id="overviewEyebrow" class="eyebrow">CENTRALIZED OVERVIEW</p>
+                    <h2 id="overviewTitle">Farm Dashboard</h2>
+                </div>
+                <span id="lastUpdated" class="muted">No analysis yet</span>
+            </div>
+
+            <div class="hero-photo-banner panel">
+                <div class="hero-photo-media">
+                    <img src="{{ url_for('static', filename='images/hero-farm.jpg') }}" alt="Sunlit Indian farmland with green crop rows and drip irrigation">
+                </div>
+                <div class="hero-photo-copy">
+                    <p id="heroPhotoEyebrow" class="eyebrow">PRECISION FIELD INTELLIGENCE</p>
+                    <h3 id="heroPhotoTitle">Monitor Soil, Save Water &amp; Protect Crop Health</h3>
+                    <p id="heroPhotoSubtitle" class="muted">Track drip irrigation efficiency, check crop-specific NPK thresholds, explore mandi prices, and screen crop leaves in English, Kannada, or Hindi.</p>
+                    <div class="form-actions">
+                        <a href="#analysis" class="secondary-button link-btn" id="heroBtnAnalyze">🧪 Soil &amp; NPK</a>
+                        <a href="#water" class="secondary-button link-btn" id="heroBtnWater">💧 Irrigation Log</a>
+                        <a href="#monitoring" class="secondary-button link-btn" id="heroBtnLeaf">🔬 Scan Leaf Photo</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="metric-grid">
+                <article class="metric-card">
+                    <span id="lblSelectedCrop">Selected crop</span>
+                    <strong id="selectedCrop">--</strong>
+                    <small id="subSelectedCrop">Current analysis</small>
+                </article>
+                <article class="metric-card">
+                    <span id="lblSoilMoisture">Soil moisture</span>
+                    <strong id="dashMoisture">--</strong>
+                    <small id="subSoilMoisture">Entered measurement</small>
+                </article>
+                <article class="metric-card">
+                    <span id="lblSoilPh">Soil pH</span>
+                    <strong id="dashPH">--</strong>
+                    <small id="dashPHCondition">Awaiting data</small>
+                </article>
+                <article class="metric-card">
+                    <span id="lblRainProb">Rain probability</span>
+                    <strong id="dashRain">--</strong>
+                    <small id="subRainProb">Open-Meteo forecast</small>
+                </article>
+                <article class="metric-card">
+                    <span id="lblWaterSavedDash">Water saved</span>
+                    <strong id="dashWaterSaved">0 L</strong>
+                    <small id="subWaterSavedDash">Vs. flood baseline</small>
+                </article>
+                <article class="metric-card">
+                    <span id="lblCropMonitoring">Leaf health status</span>
+                    <strong id="dashHealth">Ready for scan</strong>
+                    <small id="subCropMonitoring">Upload leaf photo</small>
+                </article>
+            </div>
+
+            <article class="panel highlight-panel">
+                <div>
+                    <p id="latestInsightEyebrow" class="eyebrow">LATEST INSIGHT</p>
+                    <h3 id="latestInsightTitle">Farm recommendation</h3>
+                    <p id="latestRecommendation">Submit farm details to generate recommendations.</p>
+                </div>
+                <span class="highlight-icon" aria-hidden="true">🌾</span>
+            </article>
+        </section>
+
+        <!-- 2. FARM ANALYSIS (MANUAL OR SIMULATED SENSOR) -->
+        <section id="analysis">
+            <div class="section-heading">
+                <div>
+                    <p id="analysisEyebrow" class="eyebrow">INPUT DATA</p>
+                    <h2 id="analysisTitle">Farm Analysis</h2>
+                    <p id="analysisSubtitle" class="muted">Enter measured soil values and coordinates, or simulate an IoT sensor reading.</p>
+                </div>
+                <button id="simulateSensorBtn" type="button" class="secondary-button">📡 Simulate Sensor Reading</button>
+            </div>
+
+            <div class="panel">
+                <div class="crop-gallery-wrap">
+                    <span id="lblCropVisualPick" class="crop-gallery-label">Select crop visually:</span>
+                    <div id="cropPhotoGallery" class="crop-photo-gallery" role="group" aria-label="Visual crop selector">
+                        <button type="button" class="crop-photo-card active" data-crop="Maize">
+                            <img src="{{ url_for('static', filename='images/crop-maize.jpg') }}" alt="Maize crop field">
+                            <span>Maize</span>
+                        </button>
+                        <button type="button" class="crop-photo-card" data-crop="Paddy">
+                            <img src="{{ url_for('static', filename='images/crop-paddy.jpg') }}" alt="Paddy rice field">
+                            <span>Paddy</span>
+                        </button>
+                        <button type="button" class="crop-photo-card" data-crop="Cotton">
+                            <img src="{{ url_for('static', filename='images/crop-cotton.jpg') }}" alt="Cotton plants with bolls">
+                            <span>Cotton</span>
+                        </button>
+                        <button type="button" class="crop-photo-card" data-crop="Groundnut">
+                            <img src="{{ url_for('static', filename='images/crop-groundnut.jpg') }}" alt="Groundnut plant rows">
+                            <span>Groundnut</span>
+                        </button>
+                        <button type="button" class="crop-photo-card" data-crop="Ragi">
+                            <img src="{{ url_for('static', filename='images/crop-ragi.jpg') }}" alt="Ragi finger millet grain">
+                            <span>Ragi</span>
+                        </button>
+                    </div>
+                </div>
+                <div id="simulationBanner" class="sim-banner" hidden>
+                    <span id="simulationBannerText">Simulated sensor values loaded (no physical IoT hardware connected).</span>
+                </div>
+                <form id="analysisForm" novalidate>
+                    <div class="form-grid">
+                        <label>
+                            <span id="lblFieldSelect">Field / Plot</span>
+                            <select id="analysisFieldSelect">
+                                <option value="Main Field">Main Field</option>
+                            </select>
+                        </label>
+                        <label>
+                            <span id="lblCrop">Crop</span>
+                            <select id="crop" required>
+                                <option id="optSelectCrop" value="">Select crop</option>
+                                <option value="Maize">Maize</option>
+                                <option value="Paddy">Paddy</option>
+                                <option value="Cotton">Cotton</option>
+                                <option value="Groundnut">Groundnut</option>
+                                <option value="Ragi">Ragi</option>
+                            </select>
+                        </label>
+                        <label>
+                            <span id="lblMoisture">Soil moisture (%)</span>
+                            <input id="moisture" type="number" min="0" max="100" step="0.1" placeholder="e.g. 42" required>
+                        </label>
+                        <label>
+                            <span id="lblPh">Soil pH</span>
+                            <input id="ph" type="number" min="0" max="14" step="0.1" placeholder="e.g. 6.5" required>
+                        </label>
+                        <label>
+                            <span id="lblNitrogen">Nitrogen (N)</span>
+                            <input id="nitrogen" type="number" min="0" step="any" placeholder="e.g. 50" required>
+                        </label>
+                        <label>
+                            <span id="lblPhosphorus">Phosphorus (P)</span>
+                            <input id="phosphorus" type="number" min="0" step="any" placeholder="e.g. 30" required>
+                        </label>
+                        <label>
+                            <span id="lblPotassium">Potassium (K)</span>
+                            <input id="potassium" type="number" min="0" step="any" placeholder="e.g. 40" required>
+                        </label>
+                        <label>
+                            <span id="lblLatitude">Farm latitude</span>
+                            <input id="latitude" type="number" min="-90" max="90" step="any" placeholder="Required for live weather">
+                        </label>
+                        <label>
+                            <span id="lblLongitude">Farm longitude</span>
+                            <input id="longitude" type="number" min="-180" max="180" step="any" placeholder="Required for live weather">
+                        </label>
+                    </div>
+                    <p id="analysisHelp" class="form-help">Use actual soil-test measurements where possible. Enter both coordinates for local weather.</p>
+                    <div class="form-actions">
+                        <button id="analyzeBtn" type="submit">Analyze My Farm</button>
+                        <button id="checkWeatherBtn" type="button" class="secondary-button">Check Weather Forecast</button>
+                    </div>
+                    <p id="analysisMessage" class="message" role="status"></p>
+                </form>
+            </div>
+        </section>
+
+        <!-- 3. INPUT & WATER WASTAGE MANAGEMENT -->
+        <section id="water">
+            <div class="section-heading">
+                <div>
+                    <p id="waterEyebrow" class="eyebrow">INPUT &amp; WATER MANAGEMENT</p>
+                    <h2 id="waterTitle">Smart Irrigation &amp; Water Savings</h2>
+                    <p id="waterSubtitle" class="muted">Track water consumption, detect over-irrigation, manage fields, and plan crop-specific irrigation schedules.</p>
+                </div>
+            </div>
+
+            <div class="metric-grid">
+                <article class="metric-card">
+                    <span id="lblTotalWaterUsed">Total water applied</span>
+                    <strong id="waterTotalApplied">0 L</strong>
+                    <small id="subTotalWaterUsed">Logged sessions</small>
+                </article>
+                <article class="metric-card">
+                    <span id="lblTotalWaterSaved">Estimated water saved</span>
+                    <strong id="waterTotalSaved">0 L</strong>
+                    <small id="waterSavingsPct">0% vs. flood baseline</small>
+                </article>
+                <article class="metric-card">
+                    <span id="lblOverIrrigationCount">Over-irrigation alerts</span>
+                    <strong id="waterOverCount">0</strong>
+                    <small id="subOverIrrigation">Flagged events</small>
+                </article>
+                <article class="metric-card">
+                    <span id="lblDailyCropNeed">Recommended daily need</span>
+                    <strong id="waterRecommendedNow">--</strong>
+                    <small id="waterScheduleSource">FAO-56 Kc + ET0</small>
+                </article>
+            </div>
+
+            <div class="two-col-grid">
+                <div class="panel">
+                    <h3 id="waterLogHeading">Log Irrigation &amp; Check Over-Irrigation</h3>
+                    <form id="waterLogForm" class="compact-form">
+                        <div class="form-grid">
+                            <label>
+                                <span id="lblWaterField">Field</span>
+                                <select id="waterFieldSelect"></select>
+                            </label>
+                            <label>
+                                <span id="lblWaterMethod">Irrigation method</span>
+                                <select id="waterMethod">
+                                    <option value="Drip">Drip (90% eff.)</option>
+                                    <option value="Sprinkler">Sprinkler (75% eff.)</option>
+                                    <option value="Flood / Furrow">Flood / Furrow (55% eff.)</option>
+                                </select>
+                            </label>
+                            <label>
+                                <span id="lblWaterArea">Area (acres)</span>
+                                <input id="waterArea" type="number" min="0.05" step="0.05" value="2.0" required>
+                            </label>
+                            <label>
+                                <span id="lblWaterApplied">Water applied (liters)</span>
+                                <input id="waterApplied" type="number" min="0" step="100" placeholder="e.g. 25000" required>
+                            </label>
+                        </div>
+                        <div class="form-actions">
+                            <button id="logWaterBtn" type="submit">Log Water Usage</button>
+                            <button id="calcScheduleBtn" type="button" class="secondary-button">Calculate Crop Schedule</button>
+                        </div>
+                        <p id="waterMessage" class="message" role="status"></p>
+                    </form>
+                    <div id="waterScheduleBox" class="schedule-box">
+                        <strong id="waterScheduleTitle">Smart Irrigation Schedule</strong>
+                        <p id="waterScheduleText" class="muted">Select a field or click Calculate Crop Schedule to compute crop-specific water requirements.</p>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h3 id="addFieldHeading">Add Farm Plot / Field</h3>
+                    <form id="fieldForm" class="compact-form">
+                        <div class="form-grid">
+                            <label>
+                                <span id="lblNewFieldName">Field name</span>
+                                <input id="newFieldName" type="text" placeholder="e.g. North Plot" required>
+                            </label>
+                            <label>
+                                <span id="lblNewFieldCrop">Crop</span>
+                                <select id="newFieldCrop">
+                                    <option value="Maize">Maize</option>
+                                    <option value="Paddy">Paddy</option>
+                                    <option value="Cotton">Cotton</option>
+                                    <option value="Groundnut">Groundnut</option>
+                                    <option value="Ragi">Ragi</option>
+                                </select>
+                            </label>
+                            <label>
+                                <span id="lblNewFieldArea">Area (acres)</span>
+                                <input id="newFieldArea" type="number" min="0.05" step="0.05" value="1.5" required>
+                            </label>
+                            <label>
+                                <span id="lblNewFieldMethod">Method</span>
+                                <select id="newFieldMethod">
+                                    <option value="Drip">Drip</option>
+                                    <option value="Sprinkler">Sprinkler</option>
+                                    <option value="Flood / Furrow">Flood / Furrow</option>
+                                </select>
+                            </label>
+                        </div>
+                        <button id="addFieldBtn" type="submit">Save Field</button>
+                        <p id="fieldMessage" class="message" role="status"></p>
+                    </form>
+                    <div id="fieldsList" class="fields-chips"></div>
+                </div>
+            </div>
+
+            <div class="panel chart-panel">
+                <h3 id="waterChartTitle">Water Applied vs. Flood Baseline (Liters)</h3>
+                <p id="waterChartEmpty" class="muted">Log an irrigation event to visualize water usage and savings.</p>
+                <div class="chart-wrap">
+                    <canvas id="waterChart"></canvas>
+                </div>
+                <div id="waterLogsTable" class="table-scroll"></div>
+            </div>
+        </section>
+
+        <!-- 4. SOIL & NPK + FERTILIZER + MOISTURE TREND CHART -->
+        <section id="soil">
+            <div class="section-heading">
+                <div>
+                    <p id="soilEyebrow" class="eyebrow">SOIL INTELLIGENCE</p>
+                    <h2 id="soilTitle">Soil pH, NPK &amp; Fertilizer Guidance</h2>
+                    <p id="soilSubtitle" class="muted">Nutrient comparisons use your configured crop guidance and soil pH chemistry.</p>
+                </div>
+            </div>
+
+            <div class="panel soil-summary">
+                <h3 id="soilPhHeading">Soil pH condition</h3>
+                <strong id="soilPHValue">--</strong>
+                <span id="soilPHCondition" class="status-pill">Awaiting analysis</span>
+                <p id="soilPHMessage">Submit your farm measurements to view soil pH information.</p>
+                <p id="soilPHGuidance" class="muted"></p>
+            </div>
+
+            <div class="nutrient-grid">
+                <article class="nutrient-card">
+                    <div class="nutrient-top"><strong>N</strong><span id="lblNitrogenTitle">Nitrogen</span></div>
+                    <span id="nitrogenStatus" class="status-pill">Not checked</span>
+                    <p id="nitrogenMessage">Awaiting analysis.</p>
+                </article>
+                <article class="nutrient-card">
+                    <div class="nutrient-top"><strong>P</strong><span id="lblPhosphorusTitle">Phosphorus</span></div>
+                    <span id="phosphorusStatus" class="status-pill">Not checked</span>
+                    <p id="phosphorusMessage">Awaiting analysis.</p>
+                </article>
+                <article class="nutrient-card">
+                    <div class="nutrient-top"><strong>K</strong><span id="lblPotassiumTitle">Potassium</span></div>
+                    <span id="potassiumStatus" class="status-pill">Not checked</span>
+                    <p id="potassiumMessage">Awaiting analysis.</p>
+                </article>
+            </div>
+            <p id="guidanceSource" class="form-help"></p>
+
+            <div class="panel">
+                <h3 id="fertilizerHeading">Fertilizer &amp; Nutrient Management Notes</h3>
+                <ul id="fertilizerNotes" class="warning-list">
+                    <li>Submit a farm analysis to view pH-aware nutrient and split-application guidance.</li>
+                </ul>
+            </div>
+
+            <div class="panel chart-panel">
+                <h3 id="moistureTrendTitle">Soil Moisture &amp; pH Trend (Recent Analyses)</h3>
+                <p id="moistureTrendEmpty" class="muted">Recent analysis moisture readings will plot here.</p>
+                <div class="chart-wrap">
+                    <canvas id="moistureTrendChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4B. TRAINED ML CROP SUITABILITY PREDICTOR -->
+        <section id="ml">
+            <div class="section-heading">
+                <div>
+                    <p id="mlEyebrow" class="eyebrow">MACHINE LEARNING · TRAINED DATASET</p>
+                    <h2 id="mlTitle">ML Crop Suitability Predictor</h2>
+                    <p id="mlSubtitle" class="muted">Trained Random Forest classifier on 2,200 soil &amp; climate samples across 22 crops (Crop_recommendation.csv).</p>
+                </div>
+                <span id="mlModelBadge" class="provider-label">RandomForest Ready</span>
+            </div>
+
+            <div class="two-col-grid">
+                <div class="panel">
+                    <h3 id="mlInputHeading">Soil &amp; Climate Inputs (Auto-filled from Analysis)</h3>
+                    <form id="mlPredictForm" class="compact-form">
+                        <div class="form-grid">
+                            <label>
+                                <span id="lblMlN">Nitrogen (N)</span>
+                                <input id="mlN" type="number" min="0" step="any" value="90" required>
+                            </label>
+                            <label>
+                                <span id="lblMlP">Phosphorus (P)</span>
+                                <input id="mlP" type="number" min="0" step="any" value="42" required>
+                            </label>
+                            <label>
+                                <span id="lblMlK">Potassium (K)</span>
+                                <input id="mlK" type="number" min="0" step="any" value="43" required>
+                            </label>
+                            <label>
+                                <span id="lblMlPh">Soil pH</span>
+                                <input id="mlPh" type="number" min="0" max="14" step="0.1" value="6.5" required>
+                            </label>
+                            <label>
+                                <span id="lblMlTemp">Temperature (°C)</span>
+                                <input id="mlTemp" type="number" step="0.1" value="23.5" required>
+                            </label>
+                            <label>
+                                <span id="lblMlHum">Humidity (%)</span>
+                                <input id="mlHum" type="number" min="0" max="100" step="0.1" value="80" required>
+                            </label>
+                            <label>
+                                <span id="lblMlRain">Seasonal Rainfall (mm)</span>
+                                <input id="mlRain" type="number" min="0" step="0.1" value="200" required>
+                            </label>
+                        </div>
+                        <button id="mlPredictBtn" type="submit">🤖 Predict Suitable Crops</button>
+                        <p id="mlPredictMsg" class="message" role="status"></p>
+                    </form>
+                </div>
+
+                <div class="panel">
+                    <div class="leaf-result-head">
+                        <div>
+                            <p id="mlResultEyebrow" class="eyebrow">MODEL OUTPUT (predict_proba)</p>
+                            <h3 id="mlTopCropTitle">Run prediction or Farm Analysis</h3>
+                        </div>
+                        <span id="mlAccuracyPill" class="status-pill ok">Test Acc: --</span>
+                    </div>
+                    <p id="mlMetaSummary" class="muted"></p>
+                    <div id="mlProbBars" class="leaf-bars"></div>
+                    <p id="mlSelectedNote" class="form-help"></p>
+                    <div id="mlImportancesBox" class="fields-chips"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. WEATHER INTELLIGENCE -->
+        <section id="weather">
+            <div class="section-heading">
+                <div>
+                    <p id="weatherEyebrow" class="eyebrow">WEATHER INTELLIGENCE</p>
+                    <h2 id="weatherTitle">Weather-aware Farming</h2>
+                    <p id="weatherSubtitle" class="muted">Live forecast &amp; FAO Evapotranspiration (ET₀) from Open-Meteo for your farm coordinates.</p>
+                </div>
+                <span id="weatherProvider" class="provider-label">Not loaded</span>
+            </div>
+
+            <div class="metric-grid weather-grid">
+                <article class="metric-card">
+                    <span id="lblCurrentTemp">Current temperature</span>
+                    <strong id="weatherTemp">--</strong>
+                </article>
+                <article class="metric-card">
+                    <span id="lblWeatherRainProb">Rain probability</span>
+                    <strong id="weatherRain">--</strong>
+                </article>
+                <article class="metric-card">
+                    <span id="lblExpectedRainfall">Expected rainfall today</span>
+                    <strong id="weatherRainfall">--</strong>
+                </article>
+                <article class="metric-card">
+                    <span id="lblMaxTemp">Maximum temperature</span>
+                    <strong id="weatherMaxTemp">--</strong>
+                </article>
+                <article class="metric-card">
+                    <span id="lblWeatherEt0">Evapotranspiration (ET₀)</span>
+                    <strong id="weatherEt0">--</strong>
+                </article>
+            </div>
+
+            <div class="panel">
+                <h3 id="weatherWarningsTitle">Weather warnings</h3>
+                <ul id="weatherWarnings" class="warning-list">
+                    <li>Enter farm coordinates and submit an analysis to load the forecast.</li>
+                </ul>
+                <p id="weatherStatus" class="muted"></p>
+            </div>
+
+            <div class="panel chart-panel">
+                <h3 id="weatherChartTitle">Three-day rainfall forecast</h3>
+                <div id="forecastCards" class="forecast-grid"></div>
+                <p id="weatherChartEmpty" class="muted">Three-day forecast data will appear after weather is loaded.</p>
+                <div class="chart-wrap">
+                    <canvas id="rainChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. MANDI / MARKET PRICES (FRAGMENTED DATA INTEGRATION) -->
+        <section id="market">
+            <div class="section-heading">
+                <div>
+                    <p id="marketEyebrow" class="eyebrow">MARKET &amp; CENTRAL DATA</p>
+                    <h2 id="marketTitle">Mandi Prices &amp; Market Intelligence</h2>
+                    <p id="marketSubtitle" class="muted">Live Agmarknet prices when configured, combined with farmer-logged entries and clearly labelled reference data.</p>
+                </div>
+                <span id="marketSourceBadge" class="provider-label">Sample Reference</span>
+            </div>
+
+            <div class="panel">
+                <div class="market-toolbar">
+                    <label class="inline-label">
+                        <span id="lblMarketFilter">Filter by crop</span>
+                        <select id="marketCropFilter">
+                            <option value="">All Crops</option>
+                            <option value="Maize">Maize</option>
+                            <option value="Paddy">Paddy</option>
+                            <option value="Cotton">Cotton</option>
+                            <option value="Groundnut">Groundnut</option>
+                            <option value="Ragi">Ragi</option>
+                        </select>
+                    </label>
+                    <button id="refreshMarketBtn" type="button" class="secondary-button">🔄 Refresh Mandi Prices</button>
+                </div>
+                <p id="marketStatusNote" class="form-help"></p>
+                <div id="marketSummaryBox" class="market-summary-grid"></div>
+                <div id="marketTableWrap" class="table-scroll"></div>
+            </div>
+
+            <div class="panel chart-panel">
+                <h3 id="logMarketHeading">Log Local Mandi Price Observation</h3>
+                <form id="marketEntryForm" class="compact-form">
+                    <div class="form-grid">
+                        <label>
+                            <span id="lblMarketCrop">Crop</span>
+                            <select id="marketEntryCrop">
+                                <option value="Maize">Maize</option>
+                                <option value="Paddy">Paddy</option>
+                                <option value="Cotton">Cotton</option>
+                                <option value="Groundnut">Groundnut</option>
+                                <option value="Ragi">Ragi</option>
+                            </select>
+                        </label>
+                        <label>
+                            <span id="lblMarketName">Mandi / Market name</span>
+                            <input id="marketEntryName" type="text" placeholder="e.g. Mysuru APMC" required>
+                        </label>
+                        <label>
+                            <span id="lblMarketMin">Min price (INR/qtl)</span>
+                            <input id="marketEntryMin" type="number" min="1" step="1" required>
+                        </label>
+                        <label>
+                            <span id="lblMarketModal">Modal price (INR/qtl)</span>
+                            <input id="marketEntryModal" type="number" min="1" step="1" required>
+                        </label>
+                        <label>
+                            <span id="lblMarketMax">Max price (INR/qtl)</span>
+                            <input id="marketEntryMax" type="number" min="1" step="1" required>
+                        </label>
+                    </div>
+                    <button id="saveMarketBtn" type="submit">Save Local Price</button>
+                    <p id="marketEntryMsg" class="message" role="status"></p>
+                </form>
+            </div>
+        </section>
+
+        <!-- 7. EARLY CROP STRESS DETECTION (GENUINE CV LEAF IMAGE ANALYZER) -->
+        <section id="monitoring">
+            <div class="section-heading">
+                <div>
+                    <p id="monitoringEyebrow" class="eyebrow">EARLY CROP STRESS DETECTION</p>
+                    <h2 id="monitoringTitle">Leaf Image Stress Analyzer</h2>
+                    <p id="monitoringSubtitle" class="muted">Upload a crop leaf photo for real HSV &amp; Excess-Green optical screening (chlorosis, fungal spots, pest damage).</p>
+                </div>
+                <span id="leafModelBadge" class="provider-label">CV Optical Screening</span>
+            </div>
+
+            <div class="two-col-grid">
+                <div class="panel">
+                    <form id="leafScanForm">
+                        <div class="form-grid">
+                            <label>
+                                <span id="lblLeafCrop">Crop</span>
+                                <select id="leafCrop">
+                                    <option value="Maize">Maize</option>
+                                    <option value="Paddy">Paddy</option>
+                                    <option value="Cotton">Cotton</option>
+                                    <option value="Groundnut">Groundnut</option>
+                                    <option value="Ragi">Ragi</option>
+                                </select>
+                            </label>
+                            <label>
+                                <span id="lblLeafField">Field</span>
+                                <select id="leafFieldSelect">
+                                    <option value="Main Field">Main Field</option>
+                                </select>
+                            </label>
+                        </div>
+                        <label>
+                            <span id="lblLeafFile">Upload leaf photo (PNG, JPG, WEBP)</span>
+                            <input id="leafImageInput" type="file" accept="image/png,image/jpeg,image/webp" required>
+                        </label>
+                        <div id="leafPreviewWrap" class="leaf-preview-wrap" hidden>
+                            <img id="leafPreviewImg" alt="Uploaded crop leaf preview">
+                        </div>
+                        <div class="leaf-samples-wrap">
+                            <span id="lblLeafSamples" class="crop-gallery-label">Or click a real reference leaf photo to test optical screening:</span>
+                            <div id="leafSampleGallery" class="leaf-sample-gallery" role="group" aria-label="Sample leaf reference photos">
+                                <button type="button" class="leaf-sample-card" data-sample="{{ url_for('static', filename='images/leaf-healthy.jpg') }}" data-filename="leaf-healthy.jpg">
+                                    <img src="{{ url_for('static', filename='images/leaf-healthy.jpg') }}" alt="Healthy green leaf sample">
+                                    <span id="leafSampleHealthy">Healthy Leaf</span>
+                                </button>
+                                <button type="button" class="leaf-sample-card" data-sample="{{ url_for('static', filename='images/leaf-chlorosis.jpg') }}" data-filename="leaf-chlorosis.jpg">
+                                    <img src="{{ url_for('static', filename='images/leaf-chlorosis.jpg') }}" alt="Nitrogen deficiency yellowing leaf sample">
+                                    <span id="leafSampleChlorosis">Chlorosis (Low N)</span>
+                                </button>
+                                <button type="button" class="leaf-sample-card" data-sample="{{ url_for('static', filename='images/leaf-blight.jpg') }}" data-filename="leaf-blight.jpg">
+                                    <img src="{{ url_for('static', filename='images/leaf-blight.jpg') }}" alt="Fungal spot blight leaf sample">
+                                    <span id="leafSampleBlight">Fungal Leaf Spot</span>
+                                </button>
+                            </div>
+                        </div>
+                        <button id="scanLeafBtn" type="submit">🔬 Analyze Leaf Health</button>
+                        <p id="leafScanMessage" class="message" role="status"></p>
+                    </form>
+                </div>
+
+                <div class="panel">
+                    <div class="leaf-result-head">
+                        <div>
+                            <p class="eyebrow" id="leafResultEyebrow">MEASURED PIXEL ANALYSIS</p>
+                            <h3 id="leafConditionTitle">Upload a leaf photo to inspect</h3>
+                        </div>
+                        <span id="leafSeverityPill" class="status-pill">Not scanned</span>
+                    </div>
+                    <p id="leafConfidenceNote" class="muted"></p>
+                    <div id="leafMetricsBars" class="leaf-bars"></div>
+                    <h4 id="leafRecHeading" class="sub-heading">Action &amp; Prevention Guidance</h4>
+                    <ul id="leafRecommendationsList" class="warning-list">
+                        <li>Optical pixel breakdown and prevention steps will appear after scanning a leaf image.</li>
+                    </ul>
+                    <p id="leafLimitationsNote" class="form-help">Method: Deterministic HSV &amp; Excess Green (ExG) optical pixel analysis (not a trained neural network). Architecture is ready for TFLite/ONNX integration.</p>
+                </div>
+            </div>
+
+            <div class="panel chart-panel">
+                <h3 id="leafHistoryHeading">Recent Leaf Stress Scans</h3>
+                <div id="leafScansList" class="table-scroll">No leaf scans recorded yet.</div>
+            </div>
+        </section>
+
+        <!-- 8. RECOMMENDATIONS, SCENARIO CALCULATOR & VOICE -->
+        <section id="recommendations">
+            <div class="section-heading">
+                <div>
+                    <p id="recEyebrow" class="eyebrow">DECISION SUPPORT</p>
+                    <h2 id="recTitle">Farm Recommendations</h2>
+                    <p id="recRuleNote" class="muted">Transparent rule-based screening using entered soil values, configured crop guidance, and live weather.</p>
+                </div>
+            </div>
+
+            <div id="recommendationCards" class="recommendation-grid">
+                <div id="recommendationPlaceholder" class="panel">Recommendations will appear after farm analysis.</div>
+            </div>
+
+            <div id="decisionScenarioPanel" class="panel scenario-panel">
+                <div class="scenario-header">
+                    <div>
+                        <p id="scenarioEyebrow" class="eyebrow">FARMER DECISION EXPLORER</p>
+                        <h3 id="scenarioTitle">Irrigation Decision Scenario Calculator</h3>
+                        <p id="scenarioSubtitle" class="muted">Compare possible field decisions using your entered soil moisture and Open-Meteo weather forecast.</p>
+                    </div>
+                </div>
+                <div id="scenarioButtons" class="scenario-buttons" role="group" aria-label="Decision scenarios">
+                    <button type="button" class="scenario-btn active" data-scenario="irrigate_today" id="btnScenarioIrrigate">Irrigate today</button>
+                    <button type="button" class="scenario-btn" data-scenario="wait_for_rain" id="btnScenarioWait">Wait for rain</button>
+                    <button type="button" class="scenario-btn" data-scenario="check_tomorrow" id="btnScenarioCheck">Check tomorrow</button>
+                </div>
+                <div id="scenarioSelectedBox" class="scenario-selected" aria-live="polite">
+                    <strong id="scenarioSelectedDecision">Irrigate today</strong>
+                    <p id="scenarioSelectedConsideration">Soil moisture may improve</p>
+                    <p id="scenarioSelectedContext" class="muted"></p>
+                </div>
+                <div class="scenario-table-wrap">
+                    <table class="scenario-table">
+                        <thead>
+                            <tr>
+                                <th id="thScenarioDecision">Decision</th>
+                                <th id="thScenarioConsideration">Expected consideration</th>
+                                <th id="thScenarioContext">Current field &amp; weather context</th>
+                            </tr>
+                        </thead>
+                        <tbody id="scenarioTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="panel voice-panel">
+                <div>
+                    <h3 id="voiceTitle">Voice Assistant</h3>
+                    <p id="voiceSubtitle">Listen to your latest farm recommendations in your selected language.</p>
+                    <p id="voiceMessage" class="muted" role="status">Complete an analysis to enable the voice assistant.</p>
+                </div>
+                <div class="voice-actions">
+                    <button id="listenBtn" type="button" disabled>🔊 Listen</button>
+                    <button id="listenFallbackBtn" type="button" class="secondary-button" hidden>🔊 Listen in English (Fallback)</button>
+                    <button id="stopVoiceBtn" type="button" class="secondary-button" hidden>⏹ Stop</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 9. FARMER ALERTS & WARNINGS (IN-APP) -->
+        <section id="alerts">
+            <div class="section-heading">
+                <div>
+                    <p id="alertsEyebrow" class="eyebrow">ALERTS &amp; WARNINGS</p>
+                    <h2 id="alertsTitle">Farmer Alerts &amp; Warnings</h2>
+                    <p id="alertsSubtitle" class="muted">Real-time agricultural alerts (over-irrigation, soil moisture, fertilizer, disease, pest, and weather) shown directly on the website.</p>
+                </div>
+                <div class="form-actions">
+                    <button id="testAlertBtn" type="button" class="secondary-button">🚨 Test Over-Irrigation Alert</button>
+                    <button id="markAllReadBtn" type="button" class="secondary-button">✓ Mark All Read</button>
+                </div>
+            </div>
+
+            <div class="panel chart-panel">
+                <div class="market-toolbar">
+                    <h3 id="alertFeedHeading">Agricultural Alerts</h3>
+                    <label class="inline-label">
+                        <span id="lblAlertTypeFilter">Filter by alert type</span>
+                        <select id="alertTypeFilter">
+                            <option value="">All Alert Types</option>
+                            <option value="over_irrigation">Over-Irrigation</option>
+                            <option value="low_soil_moisture">Low Soil Moisture</option>
+                            <option value="high_soil_moisture">High Soil Moisture</option>
+                            <option value="fertilizer_overuse">Fertilizer Overuse</option>
+                            <option value="crop_disease">Crop Disease</option>
+                            <option value="pest_attack">Pest Attack</option>
+                            <option value="weather_warning">Weather Warning</option>
+                        </select>
+                    </label>
+                </div>
+                <p id="alertActionMsg" class="message" role="status"></p>
+                <div id="notificationsList">No alerts yet.</div>
+            </div>
+        </section>
+
+        <!-- 10. ANALYSIS HISTORY -->
+        <section id="history">
+            <div class="section-heading">
+                <div>
+                    <p id="historyEyebrow" class="eyebrow">SAVED RECORDS</p>
+                    <h2 id="historyTitle">Analysis History</h2>
+                </div>
+                <button id="historyBtn" type="button" class="secondary-button">Load History</button>
+            </div>
+            <div id="historyList" class="panel">Loading saved analysis history...</div>
+        </section>
+
+        <!-- 11. FARMER FEEDBACK -->
+        <section id="feedback">
+            <div class="section-heading">
+                <div>
+                    <p id="feedbackEyebrow" class="eyebrow">FARMER EXPERIENCE</p>
+                    <h2 id="feedbackTitle">Farmer Feedback</h2>
+                </div>
+            </div>
+            <div class="panel">
+                <form id="feedbackForm">
+                    <div class="form-grid">
+                        <label>
+                            <span id="lblHelpful">Were the recommendations helpful?</span>
+                            <select id="helpful" required>
+                                <option id="optHelpfulYes" value="yes">Yes</option>
+                                <option id="optHelpfulNo" value="no">No</option>
+                            </select>
+                        </label>
+                        <label>
+                            <span id="lblCompleted">Did you complete the suggested action?</span>
+                            <select id="completed" required>
+                                <option id="optCompletedYes" value="yes">Yes</option>
+                                <option id="optCompletedNo" value="no">No</option>
+                            </select>
+                        </label>
+                    </div>
+                    <label>
+                        <span id="lblComments">Comments</span>
+                        <textarea id="comments" rows="3" maxlength="2000" placeholder="Share your feedback"></textarea>
+                    </label>
+                    <button id="submitFeedbackBtn" type="submit">Submit Feedback</button>
+                    <p id="feedbackMessage" class="message" role="status"></p>
+                </form>
+            </div>
+        </section>
+
+        <footer id="footerText">FarmPulse AI · Smart Agriculture Management System</footer>
+    </main>
+
+    <!-- AUTH MODAL (OPTIONAL FARMER ACCOUNT) -->
+    <div id="authModal" class="modal-overlay" hidden>
+        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+            <div class="modal-head">
+                <h3 id="authModalTitle">Farmer Account</h3>
+                <button id="authCloseBtn" type="button" class="secondary-button">✕</button>
+            </div>
+            <div id="authLoggedInBox" hidden>
+                <p id="authSignedInText"></p>
+                <button id="logoutBtn" type="button" class="secondary-button">Sign Out</button>
+            </div>
+            <form id="authForm">
+                <label>
+                    <span id="lblAuthMode">Action</span>
+                    <select id="authMode">
+                        <option value="login">Sign In</option>
+                        <option value="register">Create Account</option>
+                    </select>
+                </label>
+                <label id="authFullNameWrap" hidden>
+                    <span id="lblAuthFullName">Full name</span>
+                    <input id="authFullName" type="text" placeholder="e.g. Ramesh Kumar">
+                </label>
+                <label>
+                    <span id="lblAuthUsername">Username</span>
+                    <input id="authUsername" type="text" placeholder="e.g. ramesh_farm" required>
+                </label>
+                <label>
+                    <span id="lblAuthPassword">Password</span>
+                    <input id="authPassword" type="password" placeholder="Min 6 characters" required>
+                </label>
+                <button id="authSubmitBtn" type="submit">Continue</button>
+                <p id="authMessage" class="message" role="status"></p>
+            </form>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

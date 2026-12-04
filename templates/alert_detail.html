@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alert Details | FarmPulse AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <main class="alert-detail-shell">
+        <div class="alert-detail-topbar">
+            <a href="/#alerts" class="secondary-button link-btn">← Back to Dashboard</a>
+            <a href="/#water" class="secondary-button link-btn">🚿 View Irrigation History</a>
+        </div>
+
+        {% if alert %}
+        <article class="panel alert-detail-card">
+            <div class="alert-detail-head">
+                <div>
+                    <p class="eyebrow">AGRICULTURAL ALERT DETAILS</p>
+                    <h1>{{ alert.title }}</h1>
+                </div>
+                <span id="detailStatusPill" class="status-pill {{ 'ok' if alert.status == 'resolved' else ('low' if alert.status == 'read' else 'high') }}">
+                    {{ alert.status|upper }}
+                </span>
+            </div>
+
+            <p class="alert-detail-message">{{ alert.message }}</p>
+
+            <div class="metric-grid alert-detail-metrics">
+                <div class="metric-card">
+                    <span>Alert type</span>
+                    <strong>{{ alert.alert_type.replace('_', ' ')|title }}</strong>
+                    <small>Severity: {{ alert.severity|title }}</small>
+                </div>
+                <div class="metric-card">
+                    <span>Field information</span>
+                    <strong>{{ alert.field_name or 'Main Field' }}</strong>
+                    <small>Monitored plot</small>
+                </div>
+                <div class="metric-card">
+                    <span>Crop information</span>
+                    <strong>{{ alert.crop or 'Unspecified' }}</strong>
+                    <small>Crop context</small>
+                </div>
+                <div class="metric-card">
+                    <span>Alert timestamp</span>
+                    <strong class="small-strong">{{ alert.created_at }}</strong>
+                    <small>UTC ISO timestamp</small>
+                </div>
+            </div>
+
+            {% if alert.applied_water_liters is not none or alert.recommended_water_liters is not none %}
+            <div class="metric-grid alert-detail-metrics">
+                <div class="metric-card">
+                    <span>Applied water volume</span>
+                    <strong>{{ "{:,.1f} L".format(alert.applied_water_liters) if alert.applied_water_liters is not none else '--' }}</strong>
+                </div>
+                <div class="metric-card">
+                    <span>Recommended requirement</span>
+                    <strong>{{ "{:,.1f} L".format(alert.recommended_water_liters) if alert.recommended_water_liters is not none else '--' }}</strong>
+                </div>
+                <div class="metric-card">
+                    <span>Excess water amount</span>
+                    <strong>{{ "{:,.1f} L".format(alert.excess_water_liters) if alert.excess_water_liters is not none else '--' }}</strong>
+                </div>
+                <div class="metric-card">
+                    <span>Excess percentage</span>
+                    <strong>{{ "{:.2f}%".format(alert.excess_percentage) if alert.excess_percentage is not none else '--' }}</strong>
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="schedule-box">
+                <strong>Suggested Corrective Action</strong>
+                <p>{{ alert.corrective_action }}</p>
+            </div>
+
+            <div class="form-actions alert-detail-actions">
+                <button id="detailMarkReadBtn" type="button" class="secondary-button" {{ 'disabled' if alert.status != 'unread' else '' }}>✓ Mark as Read</button>
+                <button id="detailResolveBtn" type="button" {{ 'disabled' if alert.status == 'resolved' else '' }}>✅ Resolve Alert</button>
+                <a href="/#water" class="secondary-button link-btn">📊 View Irrigation History</a>
+            </div>
+            <p id="detailActionMsg" class="message" role="status"></p>
+        </article>
+        {% else %}
+        <article class="panel">
+            <h2>Alert not found</h2>
+            <p class="muted">No alert exists with ID <code>{{ alert_id }}</code>.</p>
+            <div class="form-actions" style="margin-top: 14px;">
+                <a href="/#alerts" class="secondary-button link-btn">Return to Alerts</a>
+            </div>
+        </article>
+        {% endif %}
+    </main>
+
+    {% if alert %}
+    <script>
+        const ALERT_ID = {{ alert.alert_id|tojson }};
+        const pill = document.getElementById("detailStatusPill");
+        const msg = document.getElementById("detailActionMsg");
+        const readBtn = document.getElementById("detailMarkReadBtn");
+        const resolveBtn = document.getElementById("detailResolveBtn");
+
+        async function updateAlertStatus(endpoint, nextStatus) {
+            try {
+                const res = await fetch(endpoint, { method: "POST" });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || "Request failed");
+                if (pill) {
+                    pill.textContent = nextStatus.toUpperCase();
+                    pill.className = `status-pill ${nextStatus === "resolved" ? "ok" : "low"}`;
+                }
+                if (nextStatus === "read" && readBtn) readBtn.disabled = true;
+                if (nextStatus === "resolved") {
+                    if (readBtn) readBtn.disabled = true;
+                    if (resolveBtn) resolveBtn.disabled = true;
+                }
+                if (msg) {
+                    msg.textContent = nextStatus === "resolved" ? "Alert marked as resolved." : "Alert marked as read.";
+                    msg.style.color = "#227248";
+                }
+            } catch (err) {
+                if (msg) {
+                    msg.textContent = err.message;
+                    msg.style.color = "#b42318";
+                }
+            }
+        }
+
+        if (readBtn) readBtn.addEventListener("click", () => updateAlertStatus(`/api/alerts/${ALERT_ID}/read`, "read"));
+        if (resolveBtn) resolveBtn.addEventListener("click", () => updateAlertStatus(`/api/alerts/${ALERT_ID}/resolve`, "resolved"));
+    </script>
+    {% endif %}
+</body>
+</html>

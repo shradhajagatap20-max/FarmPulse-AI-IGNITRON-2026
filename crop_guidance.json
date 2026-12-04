@@ -1,0 +1,122 @@
+{
+  "Maize": {
+    "ph": {
+      "min": 5.5,
+      "max": 7.5
+    },
+    "npk": {
+      "nitrogen": {
+        "min": 60,
+        "max": 100,
+        "unit": "mg/kg"
+      },
+      "phosphorus": {
+        "min": 35,
+        "max": 60,
+        "unit": "mg/kg"
+      },
+      "potassium": {
+        "min": 15,
+        "max": 35,
+        "unit": "mg/kg"
+      }
+    },
+    "source": "Crop_recommendation reference bounds + ICAR/UAS Maize NPK & pH guidelines"
+  },
+  "Paddy": {
+    "ph": {
+      "min": 5.5,
+      "max": 7.5
+    },
+    "npk": {
+      "nitrogen": {
+        "min": 60,
+        "max": 100,
+        "unit": "mg/kg"
+      },
+      "phosphorus": {
+        "min": 35,
+        "max": 60,
+        "unit": "mg/kg"
+      },
+      "potassium": {
+        "min": 35,
+        "max": 50,
+        "unit": "mg/kg"
+      }
+    },
+    "source": "Crop_recommendation reference bounds + ICAR/IRRI Paddy NPK & pH guidelines"
+  },
+  "Cotton": {
+    "ph": {
+      "min": 5.8,
+      "max": 8.0
+    },
+    "npk": {
+      "nitrogen": {
+        "min": 100,
+        "max": 140,
+        "unit": "mg/kg"
+      },
+      "phosphorus": {
+        "min": 35,
+        "max": 60,
+        "unit": "mg/kg"
+      },
+      "potassium": {
+        "min": 15,
+        "max": 35,
+        "unit": "mg/kg"
+      }
+    },
+    "source": "Crop_recommendation reference bounds + CICR/ICAR Cotton NPK & pH guidelines"
+  },
+  "Groundnut": {
+    "ph": {
+      "min": 6.0,
+      "max": 7.5
+    },
+    "npk": {
+      "nitrogen": {
+        "min": 20,
+        "max": 45,
+        "unit": "mg/kg"
+      },
+      "phosphorus": {
+        "min": 40,
+        "max": 70,
+        "unit": "mg/kg"
+      },
+      "potassium": {
+        "min": 20,
+        "max": 45,
+        "unit": "mg/kg"
+      }
+    },
+    "source": "ICAR Directorate of Groundnut Research + Soil Health Card NPK & pH index"
+  },
+  "Ragi": {
+    "ph": {
+      "min": 5.5,
+      "max": 7.5
+    },
+    "npk": {
+      "nitrogen": {
+        "min": 40,
+        "max": 75,
+        "unit": "mg/kg"
+      },
+      "phosphorus": {
+        "min": 25,
+        "max": 50,
+        "unit": "mg/kg"
+      },
+      "potassium": {
+        "min": 20,
+        "max": 45,
+        "unit": "mg/kg"
+      }
+    },
+    "source": "UAS Bengaluru / ICAR Finger Millet (Ragi) NPK & pH index"
+  }
+}
